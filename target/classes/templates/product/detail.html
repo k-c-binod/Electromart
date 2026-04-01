@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${product.name + ' | ElectroMart'}">Product | ElectroMart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+</head>
+<body>
+<th:block th:replace="~{fragments/navbar :: navbar}"></th:block>
+
+<div class="flash-container">
+    <div th:if="${success}" class="flash flash-success"><i class="fas fa-check-circle"></i><span th:text="${success}"></span><button onclick="this.parentElement.remove()">×</button></div>
+    <div th:if="${error}" class="flash flash-error"><i class="fas fa-exclamation-circle"></i><span th:text="${error}"></span><button onclick="this.parentElement.remove()">×</button></div>
+</div>
+
+<div class="container" style="padding-top:2rem;">
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+        <a th:href="@{/}">Home</a> /
+        <a th:href="@{/products}">Products</a> /
+        <a th:href="@{/products(category=${product.category.id})}" th:text="${product.category.name}">Category</a> /
+        <span th:text="${product.name}">Product</span>
+    </nav>
+
+    <div class="product-detail-grid">
+        <!-- Image -->
+        <div class="detail-img-wrap">
+            <div class="detail-badges">
+                <span class="badge-featured" th:if="${product.featured}">⭐ Featured</span>
+                <span class="badge-discount" th:if="${product.discountPercent > 0}"
+                      th:text="${product.discountPercent + '% OFF'}"></span>
+            </div>
+            <img th:src="${product.imageUrl != null ? product.imageUrl : 'https://placehold.co/500x500/1a1a2e/00d4ff?text=Product'}"
+                 th:alt="${product.name}" class="detail-img"/>
+        </div>
+
+        <!-- Info -->
+        <div class="detail-info">
+            <div class="detail-brand" th:text="${product.brand}">Brand</div>
+            <h1 class="detail-name" th:text="${product.name}">Product Name</h1>
+
+            <div class="detail-category">
+                <i class="fas fa-tag"></i>
+                <span th:text="${product.category.name}">Category</span>
+            </div>
+
+            <div class="detail-price-block">
+                <span class="detail-price" th:text="'₹' + ${#numbers.formatDecimal(product.effectivePrice, 1, 'COMMA', 0, 'POINT')}">₹0</span>
+                <span class="detail-original" th:if="${product.discountPrice != null}"
+                      th:text="'₹' + ${#numbers.formatDecimal(product.price, 1, 'COMMA', 0, 'POINT')}"></span>
+                <span class="saving-tag" th:if="${product.discountPercent > 0}"
+                      th:text="'Save ' + ${product.discountPercent} + '%'"></span>
+            </div>
+
+            <div class="detail-stock" th:classappend="${product.stock < 5 ? 'low' : 'ok'}">
+                <i class="fas fa-check-circle" th:if="${product.stock >= 5}"></i>
+                <i class="fas fa-exclamation-triangle" th:if="${product.stock < 5}"></i>
+                <span th:if="${product.stock >= 5}">In Stock (<span th:text="${product.stock}"></span> available)</span>
+                <span th:if="${product.stock > 0 && product.stock < 5}" th:text="'Only ' + ${product.stock} + ' left – Order soon!'"></span>
+                <span th:if="${product.stock == 0}">Out of Stock</span>
+            </div>
+
+            <p class="detail-desc" th:text="${product.description}">Description</p>
+
+            <div class="detail-meta">
+                <div class="meta-row"><span>SKU:</span><span th:text="${product.sku != null ? product.sku : 'N/A'}">SKU</span></div>
+                <div class="meta-row"><span>Category:</span><span th:text="${product.category.name}">Cat</span></div>
+                <div class="meta-row"><span>Brand:</span><span th:text="${product.brand}">Brand</span></div>
+            </div>
+
+            <sec:authorize access="isAuthenticated()">
+                <form th:action="@{/cart/add}" method="post" class="detail-cart-form" th:if="${product.stock > 0}">
+                    <input type="hidden" name="productId" th:value="${product.id}"/>
+                    <div class="qty-row">
+                        <label>Quantity:</label>
+                        <div class="qty-control">
+                            <button type="button" onclick="changeQty(-1)">−</button>
+                            <input type="number" name="quantity" id="qtyInput" value="1" min="1" th:max="${product.stock}"/>
+                            <button type="button" onclick="changeQty(1)">+</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary btn-large">
+                        <i class="fas fa-shopping-cart"></i> Add to Cart
+                    </button>
+                </form>
+                <div class="out-of-stock-msg" th:if="${product.stock == 0}">
+                    <i class="fas fa-times-circle"></i> Out of Stock
+                </div>
+            </sec:authorize>
+            <sec:authorize access="!isAuthenticated()">
+                <a th:href="@{/auth/login}" class="btn-primary btn-large">
+                    <i class="fas fa-lock"></i> Login to Add to Cart
+                </a>
+            </sec:authorize>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/footer :: footer}"></th:block>
+<script th:src="@{/js/main.js}"></script>
+<script>
+function changeQty(delta) {
+    const input = document.getElementById('qtyInput');
+    const val = parseInt(input.value) + delta;
+    input.value = Math.max(1, Math.min(parseInt(input.max || 99), val));
+}
+</script>
+</body>
+</html>

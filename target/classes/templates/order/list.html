@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>My Orders | ElectroMart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+</head>
+<body>
+<th:block th:replace="~{fragments/navbar :: navbar}"></th:block>
+<div class="flash-container">
+    <div th:if="${success}" class="flash flash-success"><i class="fas fa-check-circle"></i><span th:text="${success}"></span><button onclick="this.parentElement.remove()">×</button></div>
+</div>
+<div class="container" style="padding-top:2rem;padding-bottom:3rem;">
+    <h1 class="page-title"><i class="fas fa-box"></i> My Orders</h1>
+
+    <div th:if="${orders.isEmpty()}" class="empty-state">
+        <i class="fas fa-box-open fa-3x"></i>
+        <h3>No orders yet</h3>
+        <p>Start shopping to place your first order!</p>
+        <a th:href="@{/products}" class="btn-primary">Shop Now</a>
+    </div>
+
+    <div class="orders-list" th:if="${!orders.isEmpty()}">
+        <div th:each="order : ${orders}" class="order-card">
+            <div class="order-card-header">
+                <div>
+                    <span class="order-num" th:text="${order.orderNumber}">EM-12345</span>
+                    <span th:class="'order-status status-' + ${order.status.name().toLowerCase()}"
+                          th:text="${order.status}">PENDING</span>
+                </div>
+                <div class="order-date" th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy')}">Date</div>
+            </div>
+            <div class="order-items-preview">
+                <div th:each="item : ${order.items}" class="order-preview-item">
+                    <img th:src="${item.product.imageUrl != null ? item.product.imageUrl : 'https://placehold.co/50x50'}"
+                         th:alt="${item.product.name}"/>
+                    <span th:text="${item.product.name + ' ×' + item.quantity}">Product x1</span>
+                </div>
+            </div>
+            <div class="order-card-footer">
+                <span class="order-total" th:text="'Total: ₹' + ${#numbers.formatDecimal(order.totalAmount, 1, 'COMMA', 0, 'POINT')}">₹0</span>
+                <a th:href="@{/orders/{id}(id=${order.id})}" class="btn-outline-sm">View Details</a>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/footer :: footer}"></th:block>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

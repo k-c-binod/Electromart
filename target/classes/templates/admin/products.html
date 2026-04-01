@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Products | Admin | ElectroMart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+    <link rel="stylesheet" th:href="@{/css/admin.css}"/>
+</head>
+<body class="admin-body">
+<th:block th:replace="~{admin/sidebar :: sidebar('products')}"></th:block>
+<div class="admin-main">
+    <div class="admin-topbar">
+        <h1>Products</h1>
+        <a th:href="@{/admin/products/new}" class="btn-primary"><i class="fas fa-plus"></i> Add Product</a>
+    </div>
+    <div class="flash-container">
+        <div th:if="${success}" class="flash flash-success"><i class="fas fa-check-circle"></i><span th:text="${success}"></span><button onclick="this.parentElement.remove()">×</button></div>
+        <div th:if="${error}" class="flash flash-error"><i class="fas fa-exclamation-circle"></i><span th:text="${error}"></span><button onclick="this.parentElement.remove()">×</button></div>
+    </div>
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Image</th><th>Name</th><th>Brand</th><th>Category</th>
+                    <th>Price</th><th>Stock</th><th>Featured</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="p : ${products.content}">
+                    <td><img th:src="${p.imageUrl != null ? p.imageUrl : 'https://placehold.co/50x50'}"
+                             class="table-img" th:alt="${p.name}"/></td>
+                    <td th:text="${p.name}">Name</td>
+                    <td th:text="${p.brand}">Brand</td>
+                    <td th:text="${p.category.name}">Cat</td>
+                    <td th:text="'₹' + ${#numbers.formatDecimal(p.effectivePrice, 1, 'COMMA', 0, 'POINT')}">₹0</td>
+                    <td>
+                        <span th:class="'stock-pill ' + (${p.stock < 5} ? 'low' : 'ok')"
+                              th:text="${p.stock}">0</span>
+                    </td>
+                    <td>
+                        <span th:if="${p.featured}" class="badge-pill green">Yes</span>
+                        <span th:if="${!p.featured}" class="badge-pill grey">No</span>
+                    </td>
+                    <td class="table-actions">
+                        <a th:href="@{/admin/products/{id}/edit(id=${p.id})}" class="btn-icon edit"><i class="fas fa-edit"></i></a>
+                        <form th:action="@{/admin/products/{id}/delete(id=${p.id})}" method="post" style="display:inline;"
+                              onsubmit="return confirm('Delete this product?')">
+                            <button type="submit" class="btn-icon delete"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <!-- Pagination -->
+    <div class="pagination" th:if="${products.totalPages > 1}">
+        <a th:each="i : ${#numbers.sequence(0, products.totalPages - 1)}"
+           th:href="@{/admin/products(page=${i})}"
+           class="page-btn" th:classappend="${i == currentPage ? 'active' : ''}"
+           th:text="${i + 1}">1</a>
+    </div>
+</div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

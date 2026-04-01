@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Order Detail | ElectroMart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+</head>
+<body>
+<th:block th:replace="~{fragments/navbar :: navbar}"></th:block>
+<div class="container" style="padding-top:2rem;padding-bottom:3rem;">
+    <div class="back-link"><a th:href="@{/orders}"><i class="fas fa-arrow-left"></i> Back to Orders</a></div>
+    <div class="order-detail-header">
+        <div>
+            <h1 th:text="'Order ' + ${order.orderNumber}">Order</h1>
+            <p th:text="'Placed on ' + ${#temporals.format(order.createdAt, 'dd MMMM yyyy, hh:mm a')}">Date</p>
+        </div>
+        <span th:class="'order-status status-' + ${order.status.name().toLowerCase()}"
+              th:text="${order.status}">Status</span>
+    </div>
+
+    <!-- Progress Tracker -->
+    <div class="order-progress">
+        <div th:each="step, stat : ${ {'PENDING','CONFIRMED','PROCESSING','SHIPPED','DELIVERED'} }"
+             th:class="'progress-step ' + (${order.status.name() == step || (order.status.name() == 'DELIVERED' && true)} ? 'done' : '')">
+            <div class="step-dot"></div>
+            <span th:text="${step}">Step</span>
+        </div>
+    </div>
+
+    <div class="order-detail-grid">
+        <div class="order-items-section">
+            <h3>Items Ordered</h3>
+            <div th:each="item : ${order.items}" class="order-detail-item">
+                <img th:src="${item.product.imageUrl != null ? item.product.imageUrl : 'https://placehold.co/80x80'}"
+                     th:alt="${item.product.name}"/>
+                <div class="odi-info">
+                    <div class="odi-name" th:text="${item.product.name}">Product</div>
+                    <div class="odi-brand" th:text="${item.product.brand}">Brand</div>
+                    <div class="odi-qty" th:text="'Quantity: ' + ${item.quantity}">Qty</div>
+                </div>
+                <div class="odi-price">
+                    <div th:text="'₹' + ${#numbers.formatDecimal(item.price, 1, 'COMMA', 0, 'POINT')}">₹0</div>
+                    <small th:text="'Subtotal: ₹' + ${#numbers.formatDecimal(item.subtotal, 1, 'COMMA', 0, 'POINT')}"></small>
+                </div>
+            </div>
+        </div>
+
+        <div class="order-sidebar">
+            <div class="order-info-card">
+                <h4>Order Summary</h4>
+                <div class="summary-row"><span>Subtotal</span><span th:text="'₹' + ${#numbers.formatDecimal(order.totalAmount, 1, 'COMMA', 0, 'POINT')}">₹0</span></div>
+                <div class="summary-row"><span>Shipping</span><span class="free-ship">FREE</span></div>
+                <div class="summary-divider"></div>
+                <div class="summary-row summary-total"><span>Total</span><span th:text="'₹' + ${#numbers.formatDecimal(order.totalAmount, 1, 'COMMA', 0, 'POINT')}">₹0</span></div>
+                <div class="info-row"><span>Payment</span><span th:text="${order.paymentMethod}">COD</span></div>
+                <div class="info-row"><span>Pay Status</span>
+                    <span th:class="'pay-status ' + ${order.paymentStatus.name().toLowerCase()}"
+                          th:text="${order.paymentStatus}">PENDING</span>
+                </div>
+            </div>
+
+            <div class="order-info-card">
+                <h4>Shipping Address</h4>
+                <p th:text="${order.shippingAddress}">Address</p>
+                <p th:text="${order.shippingCity + ' - ' + order.shippingPincode}">City</p>
+                <p th:text="'📞 ' + ${order.shippingPhone}">Phone</p>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/footer :: footer}"></th:block>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

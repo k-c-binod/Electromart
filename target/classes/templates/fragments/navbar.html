@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<nav th:fragment="navbar" class="navbar">
+    <div class="nav-inner">
+        <a th:href="@{/}" class="nav-logo">
+            <span class="logo-icon">⚡</span>
+            <span>ElectroMart</span>
+        </a>
+
+        <form class="nav-search" th:action="@{/search}" method="get">
+            <i class="fas fa-search"></i>
+            <input type="text" name="query" placeholder="Search electronics..." th:value="${query}"/>
+            <button type="submit">Search</button>
+        </form>
+
+        <div class="nav-actions">
+            <a th:href="@{/products}" class="nav-link">Products</a>
+
+            <sec:authorize access="isAuthenticated()">
+                <a th:href="@{/cart}" class="nav-link cart-btn">
+                    <i class="fas fa-shopping-cart"></i>
+                </a>
+                <div class="nav-dropdown">
+                    <button class="nav-link user-btn" onclick="toggleDropdown(this)">
+                        <i class="fas fa-user-circle"></i>
+                        <span sec:authentication="name">User</span>
+                        <i class="fas fa-chevron-down fa-xs"></i>
+                    </button>
+                    <div class="dropdown-menu">
+                        <a th:href="@{/profile}"><i class="fas fa-user"></i> Profile</a>
+                        <a th:href="@{/orders}"><i class="fas fa-box"></i> My Orders</a>
+                        <sec:authorize access="hasRole('ADMIN')">
+                            <a th:href="@{/admin}" class="admin-link"><i class="fas fa-cog"></i> Admin Panel</a>
+                        </sec:authorize>
+                        <a th:href="@{/auth/logout}" class="logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
+            </sec:authorize>
+
+            <sec:authorize access="!isAuthenticated()">
+                <a th:href="@{/auth/login}" class="btn-outline-sm">Login</a>
+                <a th:href="@{/auth/register}" class="btn-primary-sm">Sign Up</a>
+            </sec:authorize>
+        </div>
+    </div>
+</nav>
+</body>
+</html>

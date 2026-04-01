@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Users | Admin | ElectroMart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+    <link rel="stylesheet" th:href="@{/css/admin.css}"/>
+</head>
+<body class="admin-body">
+<th:block th:replace="~{admin/sidebar :: sidebar('users')}"></th:block>
+<div class="admin-main">
+    <div class="admin-topbar"><h1>Users</h1></div>
+    <div class="flash-container">
+        <div th:if="${success}" class="flash flash-success"><i class="fas fa-check-circle"></i><span th:text="${success}"></span><button onclick="this.parentElement.remove()">×</button></div>
+    </div>
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th><th>Orders</th><th>Action</th></tr></thead>
+            <tbody>
+                <tr th:each="u : ${users}">
+                    <td th:text="${u.name}">Name</td>
+                    <td th:text="${u.email}">Email</td>
+                    <td th:text="${u.phone != null ? u.phone : '-'}">Phone</td>
+                    <td><span th:class="'role-badge ' + ${u.role.name().toLowerCase()}" th:text="${u.role}">USER</span></td>
+                    <td th:text="${#temporals.format(u.createdAt,'dd MMM yyyy')}">Date</td>
+                    <td th:text="${u.orders.size()}">0</td>
+                    <td>
+                        <form th:action="@{/admin/users/{id}/delete(id=${u.id})}" method="post"
+                              th:if="${u.role.name() != 'ADMIN'}"
+                              onsubmit="return confirm('Delete this user?')">
+                            <button type="submit" class="btn-icon delete"><i class="fas fa-trash"></i></button>
+                        </form>
+                        <span th:if="${u.role.name() == 'ADMIN'}" style="color:var(--muted);">Protected</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

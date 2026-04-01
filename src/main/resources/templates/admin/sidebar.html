@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside th:fragment="sidebar(active)" class="admin-sidebar">
+    <div class="sidebar-brand">
+        <span class="logo-icon">⚡</span>
+        <span>ElectroMart</span>
+        <span class="admin-tag">Admin</span>
+    </div>
+    <nav class="sidebar-nav">
+        <a th:href="@{/admin}"
+           th:classappend="${active == 'dashboard'} ? 'active' : ''"
+           class="sidebar-link">
+            <i class="fas fa-chart-line"></i> Dashboard
+        </a>
+        <a th:href="@{/admin/products}"
+           th:classappend="${active == 'products'} ? 'active' : ''"
+           class="sidebar-link">
+            <i class="fas fa-box"></i> Products
+        </a>
+        <a th:href="@{/admin/categories}"
+           th:classappend="${active == 'categories'} ? 'active' : ''"
+           class="sidebar-link">
+            <i class="fas fa-tags"></i> Categories
+        </a>
+        <a th:href="@{/admin/orders}"
+           th:classappend="${active == 'orders'} ? 'active' : ''"
+           class="sidebar-link">
+            <i class="fas fa-shopping-bag"></i> Orders
+        </a>
+        <a th:href="@{/admin/users}"
+           th:classappend="${active == 'users'} ? 'active' : ''"
+           class="sidebar-link">
+            <i class="fas fa-users"></i> Users
+        </a>
+        <div class="sidebar-divider"></div>
+        <a th:href="@{/}" class="sidebar-link">
+            <i class="fas fa-store"></i> View Store
+        </a>
+        <a th:href="@{/auth/logout}" class="sidebar-link sidebar-logout">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+    </nav>
+</aside>
+</body>
+</html>

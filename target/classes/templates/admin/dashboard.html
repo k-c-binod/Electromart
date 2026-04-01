@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Admin Dashboard | ElectroMart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+    <link rel="stylesheet" th:href="@{/css/admin.css}"/>
+</head>
+<body class="admin-body">
+<th:block th:replace="~{admin/sidebar :: sidebar('dashboard')}"></th:block>
+
+<div class="admin-main">
+    <div class="admin-topbar">
+        <h1>Dashboard</h1>
+        <div class="admin-user"><i class="fas fa-user-shield"></i> Admin</div>
+    </div>
+
+    <div class="flash-container">
+        <div th:if="${success}" class="flash flash-success"><i class="fas fa-check-circle"></i><span th:text="${success}"></span><button onclick="this.parentElement.remove()">×</button></div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card stat-blue">
+            <div class="stat-icon"><i class="fas fa-box"></i></div>
+            <div class="stat-info">
+                <h3 th:text="${totalProducts}">0</h3>
+                <p>Total Products</p>
+            </div>
+        </div>
+        <div class="stat-card stat-green">
+            <div class="stat-icon"><i class="fas fa-rupee-sign"></i></div>
+            <div class="stat-info">
+                <h3 th:text="'₹' + ${#numbers.formatDecimal(totalRevenue, 1, 'COMMA', 0, 'POINT')}">₹0</h3>
+                <p>Total Revenue</p>
+            </div>
+        </div>
+        <div class="stat-card stat-purple">
+            <div class="stat-icon"><i class="fas fa-shopping-bag"></i></div>
+            <div class="stat-info">
+                <h3 th:text="${totalOrders}">0</h3>
+                <p>Total Orders</p>
+            </div>
+        </div>
+        <div class="stat-card stat-orange">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-info">
+                <h3 th:text="${totalUsers}">0</h3>
+                <p>Registered Users</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="admin-section">
+        <h2>Quick Actions</h2>
+        <div class="quick-actions">
+            <a th:href="@{/admin/products/new}" class="qa-btn qa-blue"><i class="fas fa-plus"></i> Add Product</a>
+            <a th:href="@{/admin/categories}" class="qa-btn qa-purple"><i class="fas fa-tags"></i> Manage Categories</a>
+            <a th:href="@{/admin/orders}" class="qa-btn qa-green"><i class="fas fa-list"></i> View Orders</a>
+            <a th:href="@{/admin/users}" class="qa-btn qa-orange"><i class="fas fa-users"></i> Manage Users</a>
+        </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="admin-section">
+        <div class="section-header-admin">
+            <h2>Recent Orders</h2>
+            <a th:href="@{/admin/orders}" class="see-all">View All</a>
+        </div>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Customer</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="order : ${recentOrders}">
+                        <td th:text="${order.orderNumber}">EM-001</td>
+                        <td th:text="${order.user.name}">Name</td>
+                        <td th:text="'₹' + ${#numbers.formatDecimal(order.totalAmount, 1, 'COMMA', 0, 'POINT')}">₹0</td>
+                        <td><span th:class="'order-status status-' + ${order.status.name().toLowerCase()}"
+                                  th:text="${order.status}">PENDING</span></td>
+                        <td th:text="${#temporals.format(order.createdAt,'dd MMM yyyy')}">Date</td>
+                        <td><a th:href="@{/admin/orders/{id}(id=${order.id})}" class="btn-outline-sm">View</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

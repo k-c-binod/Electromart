@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>My Cart | ElectroMart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+</head>
+<body>
+<th:block th:replace="~{fragments/navbar :: navbar}"></th:block>
+<div class="flash-container">
+    <div th:if="${success}" class="flash flash-success"><i class="fas fa-check-circle"></i><span th:text="${success}"></span><button onclick="this.parentElement.remove()">×</button></div>
+    <div th:if="${error}" class="flash flash-error"><i class="fas fa-exclamation-circle"></i><span th:text="${error}"></span><button onclick="this.parentElement.remove()">×</button></div>
+</div>
+<div class="container" style="padding-top:2rem; padding-bottom:3rem;">
+    <h1 class="page-title"><i class="fas fa-shopping-cart"></i> My Cart</h1>
+
+    <div th:if="${cart.items.isEmpty()}" class="empty-state">
+        <i class="fas fa-shopping-cart fa-3x"></i>
+        <h3>Your cart is empty</h3>
+        <p>Browse our products and add something you love!</p>
+        <a th:href="@{/products}" class="btn-primary">Shop Now</a>
+    </div>
+
+    <div th:if="${!cart.items.isEmpty()}" class="cart-layout">
+        <div class="cart-items-list">
+            <div th:each="item : ${cart.items}" class="cart-item-card">
+                <img th:src="${item.product.imageUrl != null ? item.product.imageUrl : 'https://placehold.co/100x100/1a1a2e/00d4ff?text=P'}"
+                     th:alt="${item.product.name}" class="cart-item-img"/>
+                <div class="cart-item-info">
+                    <div class="cart-item-brand" th:text="${item.product.brand}">Brand</div>
+                    <div class="cart-item-name" th:text="${item.product.name}">Product</div>
+                    <div class="cart-item-price" th:text="'₹' + ${#numbers.formatDecimal(item.product.effectivePrice, 1, 'COMMA', 0, 'POINT')}">₹0</div>
+                </div>
+                <div class="cart-item-controls">
+                    <form th:action="@{/cart/update}" method="post" class="qty-form">
+                        <input type="hidden" name="productId" th:value="${item.product.id}"/>
+                        <div class="qty-control">
+                            <button type="button" onclick="changeItemQty(this,-1)">−</button>
+                            <input type="number" name="quantity" th:value="${item.quantity}" min="1"
+                                   th:max="${item.product.stock}" class="qty-val" onchange="this.form.submit()"/>
+                            <button type="button" onclick="changeItemQty(this,1)">+</button>
+                        </div>
+                    </form>
+                    <div class="cart-item-subtotal" th:text="'₹' + ${#numbers.formatDecimal(item.subtotal, 1, 'COMMA', 0, 'POINT')}">₹0</div>
+                    <form th:action="@{/cart/remove}" method="post">
+                        <input type="hidden" name="productId" th:value="${item.product.id}"/>
+                        <button type="submit" class="btn-remove"><i class="fas fa-trash"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="cart-summary">
+            <h3>Order Summary</h3>
+            <div class="summary-row"><span>Items (<span th:text="${cart.totalItems}">0</span>)</span>
+                <span th:text="'₹' + ${#numbers.formatDecimal(cart.total, 1, 'COMMA', 0, 'POINT')}">₹0</span></div>
+            <div class="summary-row"><span>Shipping</span><span class="free-ship">FREE</span></div>
+            <div class="summary-divider"></div>
+            <div class="summary-row summary-total">
+                <span>Total</span>
+                <span th:text="'₹' + ${#numbers.formatDecimal(cart.total, 1, 'COMMA', 0, 'POINT')}">₹0</span>
+            </div>
+            <a th:href="@{/checkout}" class="btn-primary btn-full" style="margin-top:1.5rem;">
+                <i class="fas fa-lock"></i> Proceed to Checkout
+            </a>
+            <a th:href="@{/products}" class="btn-outline btn-full" style="margin-top:0.75rem;">Continue Shopping</a>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/footer :: footer}"></th:block>
+<script th:src="@{/js/main.js}"></script>
+<script>
+function changeItemQty(btn, delta) {
+    const wrap = btn.closest('.qty-control');
+    const input = wrap.querySelector('.qty-val');
+    const val = parseInt(input.value) + delta;
+    input.value = Math.max(1, Math.min(parseInt(input.max || 99), val));
+    btn.closest('form').submit();
+}
+</script>
+</body>
+</html>

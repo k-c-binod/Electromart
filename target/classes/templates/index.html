@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>ElectroMart – Premium Electronics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-inner">
+        <a th:href="@{/}" class="nav-logo"><span class="logo-icon">⚡</span><span>ElectroMart</span></a>
+        <form class="nav-search" th:action="@{/search}" method="get">
+            <i class="fas fa-search"></i>
+            <input type="text" name="query" placeholder="Search electronics..."/>
+            <button type="submit">Search</button>
+        </form>
+        <div class="nav-actions">
+            <a th:href="@{/products}" class="nav-link">Products</a>
+            <sec:authorize access="isAuthenticated()">
+                <a th:href="@{/cart}" class="nav-link"><i class="fas fa-shopping-cart"></i></a>
+                <div class="nav-dropdown">
+                    <button class="nav-link user-btn" onclick="toggleDropdown(this)">
+                        <i class="fas fa-user-circle"></i>
+                        <span sec:authentication="name">User</span>
+                        <i class="fas fa-chevron-down fa-xs"></i>
+                    </button>
+                    <div class="dropdown-menu">
+                        <a th:href="@{/profile}"><i class="fas fa-user"></i> Profile</a>
+                        <a th:href="@{/orders}"><i class="fas fa-box"></i> My Orders</a>
+                        <sec:authorize access="hasRole('ADMIN')">
+                            <a th:href="@{/admin}" class="admin-link"><i class="fas fa-cog"></i> Admin Panel</a>
+                        </sec:authorize>
+                        <a th:href="@{/auth/logout}" class="logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
+            </sec:authorize>
+            <sec:authorize access="!isAuthenticated()">
+                <a th:href="@{/auth/login}" class="btn-outline-sm">Login</a>
+                <a th:href="@{/auth/register}" class="btn-primary-sm">Sign Up</a>
+            </sec:authorize>
+        </div>
+    </div>
+</nav>
+
+<div class="flash-container">
+    <div th:if="${success}" class="flash flash-success"><i class="fas fa-check-circle"></i><span th:text="${success}"></span><button class="flash-close" onclick="this.parentElement.remove()">x</button></div>
+    <div th:if="${error}"   class="flash flash-error"  ><i class="fas fa-exclamation-circle"></i><span th:text="${error}"></span><button class="flash-close" onclick="this.parentElement.remove()">x</button></div>
+</div>
+
+<main>
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">🔥 New Arrivals 2024</div>
+            <h1 class="hero-title">Next-Gen Electronics<br/><span class="accent">At Your Doorstep</span></h1>
+            <p class="hero-sub">Discover the latest in smartphones, laptops, audio and more. Free delivery on orders above Rs.999.</p>
+            <div class="hero-cta">
+                <a th:href="@{/products}" class="btn-primary">Shop Now <i class="fas fa-arrow-right"></i></a>
+                <a th:href="@{/products}" class="btn-outline">View Deals</a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="hero-glow"></div>
+            <div class="hero-card">
+                <img src="https://images.unsplash.com/photo-1696446701796-da61225697cc?w=500" alt="Featured"/>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Shop by Category</h2>
+                <a th:href="@{/products}" class="see-all">See All <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="categories-grid">
+                <a th:each="cat : ${categories}" th:href="@{/products(category=${cat.id})}" class="category-card">
+                    <span class="cat-icon" th:text="${cat.icon}">📱</span>
+                    <span class="cat-name" th:text="${cat.name}">Category</span>
+                    <span class="cat-count" th:text="${cat.products.size() + ' items'}">0 items</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-dark">
+        <div class="container">
+            <div class="section-header">
+                <h2>Featured Products</h2>
+                <a th:href="@{/products}" class="see-all">View All <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="products-grid">
+                <div th:each="product : ${featuredProducts}" class="product-card">
+                    <div class="product-img-wrap">
+                        <img th:src="${product.imageUrl != null ? product.imageUrl : 'https://placehold.co/300x300/111118/00d4ff?text=Product'}"
+                             th:alt="${product.name}" loading="lazy"/>
+                        <div class="product-badges">
+                            <span class="badge-featured" th:if="${product.featured}">Featured</span>
+                            <span class="badge-discount" th:if="${product.discountPercent > 0}" th:text="${product.discountPercent + '% OFF'}"></span>
+                        </div>
+                        <div class="product-overlay">
+                            <a th:href="@{/products/{id}(id=${product.id})}" class="btn-view">View Details</a>
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <span class="product-brand" th:text="${product.brand}">Brand</span>
+                        <h3 class="product-name" th:text="${product.name}">Product</h3>
+                        <div class="product-price-row">
+                            <span class="price-main" th:text="'Rs.' + ${#numbers.formatDecimal(product.effectivePrice,1,'COMMA',0,'POINT')}">Rs.0</span>
+                            <span class="price-original" th:if="${product.discountPrice != null}" th:text="'Rs.' + ${#numbers.formatDecimal(product.price,1,'COMMA',0,'POINT')}"></span>
+                        </div>
+                        <div class="product-actions">
+                            <a th:href="@{/products/{id}(id=${product.id})}" class="btn-add-cart">
+                                <i class="fas fa-shopping-cart"></i> Add to Cart
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="promo-banner">
+        <div class="container">
+            <div class="promo-grid">
+                <div class="promo-card promo-blue"><div><h3>Free Shipping</h3><p>On orders above Rs.999</p></div><i class="fas fa-truck fa-2x"></i></div>
+                <div class="promo-card promo-purple"><div><h3>Easy Returns</h3><p>30-day returns</p></div><i class="fas fa-undo fa-2x"></i></div>
+                <div class="promo-card promo-green"><div><h3>Secure Payment</h3><p>100% safe</p></div><i class="fas fa-shield-alt fa-2x"></i></div>
+                <div class="promo-card promo-orange"><div><h3>24/7 Support</h3><p>Always here</p></div><i class="fas fa-headset fa-2x"></i></div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <div class="footer-logo"><span class="logo-icon">⚡</span> ElectroMart</div>
+            <p>Your trusted destination for premium electronics.</p>
+        </div>
+        <div class="footer-links"><h4>Shop</h4><a th:href="@{/products}">All Products</a><a th:href="@{/products}">Best Deals</a></div>
+        <div class="footer-links"><h4>Account</h4><a th:href="@{/profile}">My Profile</a><a th:href="@{/orders}">My Orders</a></div>
+        <div class="footer-links"><h4>Help</h4><a href="#">Contact Us</a><a href="#">FAQ</a></div>
+    </div>
+    <div class="footer-bottom"><p>© 2024 ElectroMart. Built with Spring Boot</p></div>
+</footer>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

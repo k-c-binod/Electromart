@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Checkout | ElectroMart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+</head>
+<body>
+<th:block th:replace="~{fragments/navbar :: navbar}"></th:block>
+<div class="container" style="padding-top:2rem;padding-bottom:3rem;">
+    <h1 class="page-title"><i class="fas fa-credit-card"></i> Checkout</h1>
+
+    <div class="checkout-layout">
+        <div class="checkout-form-wrap">
+            <form th:action="@{/checkout}" method="post" th:object="${checkoutDto}">
+
+                <div class="form-section">
+                    <h3><i class="fas fa-map-marker-alt"></i> Shipping Address</h3>
+                    <div class="form-group">
+                        <label>Full Address</label>
+                        <textarea th:field="*{address}" placeholder="Street address, apartment, etc." rows="2"
+                                  th:classappend="${#fields.hasErrors('address')} ? 'input-error' : ''"></textarea>
+                        <span class="field-error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></span>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>City</label>
+                            <input type="text" th:field="*{city}" placeholder="City"
+                                   th:classappend="${#fields.hasErrors('city')} ? 'input-error' : ''"/>
+                            <span class="field-error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></span>
+                        </div>
+                        <div class="form-group">
+                            <label>Pincode</label>
+                            <input type="text" th:field="*{pincode}" placeholder="6-digit pincode"
+                                   th:classappend="${#fields.hasErrors('pincode')} ? 'input-error' : ''"/>
+                            <span class="field-error" th:if="${#fields.hasErrors('pincode')}" th:errors="*{pincode}"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" th:field="*{phone}" placeholder="10-digit mobile number"
+                               th:classappend="${#fields.hasErrors('phone')} ? 'input-error' : ''"/>
+                        <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3><i class="fas fa-credit-card"></i> Payment Method</h3>
+                    <div class="payment-options">
+                        <label class="payment-option">
+                            <input type="radio" th:field="*{paymentMethod}" value="COD"/>
+                            <div class="payment-card">
+                                <i class="fas fa-money-bill-wave"></i>
+                                <span>Cash on Delivery</span>
+                            </div>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" th:field="*{paymentMethod}" value="UPI"/>
+                            <div class="payment-card">
+                                <i class="fas fa-mobile-alt"></i>
+                                <span>UPI</span>
+                            </div>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" th:field="*{paymentMethod}" value="CARD"/>
+                            <div class="payment-card">
+                                <i class="fas fa-credit-card"></i>
+                                <span>Credit / Debit Card</span>
+                            </div>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" th:field="*{paymentMethod}" value="NETBANKING"/>
+                            <div class="payment-card">
+                                <i class="fas fa-university"></i>
+                                <span>Net Banking</span>
+                            </div>
+                        </label>
+                    </div>
+                    <span class="field-error" th:if="${#fields.hasErrors('paymentMethod')}" th:errors="*{paymentMethod}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>Order Notes (optional)</label>
+                    <textarea th:field="*{notes}" placeholder="Any special instructions..." rows="2"></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary btn-large btn-full">
+                    <i class="fas fa-check-circle"></i> Place Order
+                </button>
+            </form>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="checkout-summary">
+            <h3>Your Order</h3>
+            <div th:each="item : ${cart.items}" class="checkout-item">
+                <img th:src="${item.product.imageUrl != null ? item.product.imageUrl : 'https://placehold.co/60x60'}"
+                     th:alt="${item.product.name}"/>
+                <div class="checkout-item-info">
+                    <span th:text="${item.product.name}">Product</span>
+                    <small th:text="'Qty: ' + ${item.quantity}">Qty</small>
+                </div>
+                <span th:text="'₹' + ${#numbers.formatDecimal(item.subtotal, 1, 'COMMA', 0, 'POINT')}">₹0</span>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-row summary-total">
+                <span>Total</span>
+                <span th:text="'₹' + ${#numbers.formatDecimal(cart.total, 1, 'COMMA', 0, 'POINT')}">₹0</span>
+            </div>
+            <div class="checkout-perks">
+                <div><i class="fas fa-shield-alt"></i> Secure Checkout</div>
+                <div><i class="fas fa-undo"></i> Easy Returns</div>
+                <div><i class="fas fa-truck"></i> Free Shipping</div>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/footer :: footer}"></th:block>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

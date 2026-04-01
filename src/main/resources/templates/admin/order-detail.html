@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Order Detail | Admin | ElectroMart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+    <link rel="stylesheet" th:href="@{/css/admin.css}"/>
+</head>
+<body class="admin-body">
+<th:block th:replace="~{admin/sidebar :: sidebar('orders')}"></th:block>
+<div class="admin-main">
+    <div class="admin-topbar">
+        <h1 th:text="'Order ' + ${order.orderNumber}">Order</h1>
+        <a th:href="@{/admin/orders}" class="btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+    </div>
+    <div class="flash-container">
+        <div th:if="${success}" class="flash flash-success"><i class="fas fa-check-circle"></i><span th:text="${success}"></span><button onclick="this.parentElement.remove()">×</button></div>
+    </div>
+
+    <div class="order-detail-grid" style="gap:1.5rem;">
+        <div>
+            <!-- Update Status -->
+            <div class="admin-form-card" style="margin-bottom:1.5rem;">
+                <h3>Update Status</h3>
+                <form th:action="@{/admin/orders/{id}/status(id=${order.id})}" method="post" style="display:flex;gap:1rem;align-items:center;margin-top:1rem;">
+                    <select name="status" class="sort-select">
+                        <option th:each="s : ${T(com.electromart.entity.Order.OrderStatus).values()}"
+                                th:value="${s}" th:text="${s}"
+                                th:selected="${order.status == s}">Status</option>
+                    </select>
+                    <button type="submit" class="btn-primary">Update</button>
+                </form>
+            </div>
+            <!-- Items -->
+            <div class="admin-form-card">
+                <h3>Items</h3>
+                <div th:each="item : ${order.items}" class="order-detail-item" style="margin-top:1rem;">
+                    <img th:src="${item.product.imageUrl != null ? item.product.imageUrl : 'https://placehold.co/60x60'}" th:alt="${item.product.name}"/>
+                    <div class="odi-info">
+                        <div class="odi-name" th:text="${item.product.name}">Product</div>
+                        <div class="odi-qty" th:text="'Qty: ' + ${item.quantity}">Qty</div>
+                    </div>
+                    <div class="odi-price" th:text="'₹' + ${#numbers.formatDecimal(item.subtotal, 1, 'COMMA', 0, 'POINT')}">₹0</div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="admin-form-card" style="margin-bottom:1.5rem;">
+                <h3>Customer Info</h3>
+                <div class="info-row"><span>Name</span><span th:text="${order.user.name}">Name</span></div>
+                <div class="info-row"><span>Email</span><span th:text="${order.user.email}">Email</span></div>
+                <div class="info-row"><span>Phone</span><span th:text="${order.shippingPhone}">Phone</span></div>
+            </div>
+            <div class="admin-form-card" style="margin-bottom:1.5rem;">
+                <h3>Shipping</h3>
+                <p th:text="${order.shippingAddress}">Address</p>
+                <p th:text="${order.shippingCity + ' - ' + order.shippingPincode}">City</p>
+            </div>
+            <div class="admin-form-card">
+                <h3>Payment</h3>
+                <div class="info-row"><span>Method</span><span th:text="${order.paymentMethod}">COD</span></div>
+                <div class="info-row"><span>Status</span>
+                    <span th:class="'pay-status ' + ${order.paymentStatus.name().toLowerCase()}"
+                          th:text="${order.paymentStatus}">PENDING</span></div>
+                <div class="info-row summary-total"><span>Total</span>
+                    <span th:text="'₹' + ${#numbers.formatDecimal(order.totalAmount, 1, 'COMMA', 0, 'POINT')}">₹0</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

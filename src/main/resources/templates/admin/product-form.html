@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Product Form | Admin | ElectroMart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+    <link rel="stylesheet" th:href="@{/css/admin.css}"/>
+</head>
+<body class="admin-body">
+<th:block th:replace="~{admin/sidebar :: sidebar('products')}"></th:block>
+<div class="admin-main">
+    <div class="admin-topbar">
+        <h1 th:text="${product.id != null ? 'Edit Product' : 'Add Product'}">Product Form</h1>
+        <a th:href="@{/admin/products}" class="btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+    </div>
+    <div class="admin-form-card">
+        <form th:action="@{/admin/products/save}" method="post" th:object="${product}" class="auth-form">
+            <input type="hidden" th:field="*{id}"/>
+
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label>Product Name *</label>
+                    <input type="text" th:field="*{name}" placeholder="e.g. iPhone 15 Pro" required/>
+                </div>
+                <div class="form-group">
+                    <label>Brand *</label>
+                    <input type="text" th:field="*{brand}" placeholder="e.g. Apple" required/>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea th:field="*{description}" rows="3" placeholder="Product description..."></textarea>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label>Category *</label>
+                    <select name="categoryId" required>
+                        <option value="">-- Select Category --</option>
+                        <option th:each="cat : ${categories}"
+                                th:value="${cat.id}"
+                                th:text="${cat.name}"
+                                th:selected="${product.category != null && product.category.id == cat.id}">
+                        </option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>SKU</label>
+                    <input type="text" th:field="*{sku}" placeholder="e.g. APL-IP15P-256"/>
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label>Price (₹) *</label>
+                    <input type="number" th:field="*{price}" step="0.01" placeholder="0.00" required/>
+                </div>
+                <div class="form-group">
+                    <label>Discount Price (₹)</label>
+                    <input type="number" th:field="*{discountPrice}" step="0.01" placeholder="Leave empty for no discount"/>
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label>Stock *</label>
+                    <input type="number" th:field="*{stock}" placeholder="0" required/>
+                </div>
+                <div class="form-group">
+                    <label>Image URL</label>
+                    <input type="url" th:field="*{imageUrl}" placeholder="https://..."/>
+                </div>
+            </div>
+            <div class="form-row-2">
+                <label class="checkbox-label">
+                    <input type="checkbox" th:field="*{active}"/>
+                    <span>Active (visible on store)</span>
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" th:field="*{featured}"/>
+                    <span>Featured on homepage</span>
+                </label>
+            </div>
+            <div style="display:flex;gap:1rem;margin-top:1rem;">
+                <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Save Product</button>
+                <a th:href="@{/admin/products}" class="btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>
